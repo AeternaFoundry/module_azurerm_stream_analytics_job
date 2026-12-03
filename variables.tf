@@ -90,10 +90,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_jobs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
         v.stream_analytics_cluster_id == null || (length(v.stream_analytics_cluster_id) > 0)
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.compatibility_level == null || (contains(["1.0", "1.1", "1.2"], v.compatibility_level))
+      )
+    ])
+    error_message = "must be one of: 1.0, 1.1, 1.2"
   }
   validation {
     condition = alltrue([
@@ -122,10 +138,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_jobs : (
+        v.events_out_of_order_policy == null || (contains(["Adjust", "Drop"], v.events_out_of_order_policy))
+      )
+    ])
+    error_message = "must be one of: Adjust, Drop"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.type == null || (contains(["Cloud", "Edge"], v.type))
+      )
+    ])
+    error_message = "must be one of: Cloud, Edge"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.output_error_policy == null || (contains(["Drop", "Stop"], v.output_error_policy))
+      )
+    ])
+    error_message = "must be one of: Drop, Stop"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
         v.streaming_units == null || (v.streaming_units >= 1 && v.streaming_units <= 120)
       )
     ])
     error_message = "must be between 1 and 120"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.content_storage_policy == null || (contains(["JobStorageAccount", "SystemAccount"], v.content_storage_policy))
+      )
+    ])
+    error_message = "must be one of: JobStorageAccount, SystemAccount"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.job_storage_account == null || (v.job_storage_account.authentication_mode == null || (contains(["ConnectionString", "Msi"], v.job_storage_account.authentication_mode)))
+      )
+    ])
+    error_message = "must be one of: ConnectionString, Msi"
   }
   validation {
     condition = alltrue([
@@ -154,11 +210,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_jobs : (
+        v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
+      )
+    ])
+    error_message = "must be one of: UserAssigned, SystemAssigned"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.sku_name == null || (contains(["Standard", "StandardV2"], v.sku_name))
+      )
+    ])
+    error_message = "must be one of: Standard, StandardV2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 15 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
