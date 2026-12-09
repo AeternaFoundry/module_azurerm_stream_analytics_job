@@ -26,6 +26,11 @@ Optional:
         - account_key (optional)
         - account_name (required)
         - authentication_mode (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -53,6 +58,12 @@ EOT
       account_key         = optional(string)
       account_name        = string
       authentication_mode = optional(string)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {

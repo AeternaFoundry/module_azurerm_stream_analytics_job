@@ -34,5 +34,15 @@ resource "azurerm_stream_analytics_job" "stream_analytics_jobs" {
       authentication_mode = job_storage_account.value.authentication_mode
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
