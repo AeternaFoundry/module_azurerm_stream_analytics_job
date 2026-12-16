@@ -109,6 +109,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.stream_analytics_jobs : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
         v.stream_analytics_cluster_id == null || (length(v.stream_analytics_cluster_id) > 0)
       )
     ])
@@ -120,7 +128,7 @@ EOT
         v.compatibility_level == null || (contains(["1.0", "1.1", "1.2"], v.compatibility_level))
       )
     ])
-    error_message = "must be one of: 1.0, 1.1, 1.2"
+    error_message = "must be one of: \"1.0\", \"1.1\", \"1.2\""
   }
   validation {
     condition = alltrue([
@@ -152,7 +160,7 @@ EOT
         v.events_out_of_order_policy == null || (contains(["Adjust", "Drop"], v.events_out_of_order_policy))
       )
     ])
-    error_message = "must be one of: Adjust, Drop"
+    error_message = "must be one of: \"Adjust\", \"Drop\""
   }
   validation {
     condition = alltrue([
@@ -160,7 +168,7 @@ EOT
         v.type == null || (contains(["Cloud", "Edge"], v.type))
       )
     ])
-    error_message = "must be one of: Cloud, Edge"
+    error_message = "must be one of: \"Cloud\", \"Edge\""
   }
   validation {
     condition = alltrue([
@@ -168,7 +176,7 @@ EOT
         v.output_error_policy == null || (contains(["Drop", "Stop"], v.output_error_policy))
       )
     ])
-    error_message = "must be one of: Drop, Stop"
+    error_message = "must be one of: \"Drop\", \"Stop\""
   }
   validation {
     condition = alltrue([
@@ -184,7 +192,7 @@ EOT
         v.content_storage_policy == null || (contains(["JobStorageAccount", "SystemAccount"], v.content_storage_policy))
       )
     ])
-    error_message = "must be one of: JobStorageAccount, SystemAccount"
+    error_message = "must be one of: \"JobStorageAccount\", \"SystemAccount\""
   }
   validation {
     condition = alltrue([
@@ -192,7 +200,7 @@ EOT
         v.job_storage_account == null || (v.job_storage_account.authentication_mode == null || (contains(["ConnectionString", "Msi"], v.job_storage_account.authentication_mode)))
       )
     ])
-    error_message = "must be one of: ConnectionString, Msi"
+    error_message = "must be one of: \"ConnectionString\", \"Msi\""
   }
   validation {
     condition = alltrue([
@@ -224,7 +232,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.stream_analytics_jobs : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -232,7 +248,7 @@ EOT
         v.sku_name == null || (contains(["Standard", "StandardV2"], v.sku_name))
       )
     ])
-    error_message = "must be one of: Standard, StandardV2"
+    error_message = "must be one of: \"Standard\", \"StandardV2\""
   }
   validation {
     condition = alltrue([
@@ -242,6 +258,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
